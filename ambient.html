@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ambient Lounge — My Creative Playground</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    body.ambient-page {
+      overflow-x: hidden;
+      background-image: none;
+      background-color: #fff3e6;
+      position: relative;
+    }
+
+    .wash-layer {
+      position: fixed;
+      inset: -15%;
+      z-index: 0;
+      filter: blur(45px);
+      transition: background 1.2s ease;
+      animation: slowDrift 22s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .wash-layer.mood-rainbow {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(255, 107, 139, 0.55), transparent 48%),
+        radial-gradient(circle at 80% 20%, rgba(112, 214, 255, 0.65), transparent 50%),
+        radial-gradient(circle at 50% 55%, rgba(255, 217, 61, 0.45), transparent 52%),
+        radial-gradient(circle at 22% 82%, rgba(92, 225, 184, 0.60), transparent 50%),
+        radial-gradient(circle at 82% 80%, rgba(199, 164, 255, 0.65), transparent 50%);
+    }
+
+    .wash-layer.mood-lagoon {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(92, 225, 184, 0.72), transparent 52%),
+        radial-gradient(circle at 80% 25%, rgba(112, 214, 255, 0.75), transparent 54%),
+        radial-gradient(circle at 50% 80%, rgba(199, 164, 255, 0.60), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(255, 243, 230, 0.85), transparent 50%);
+    }
+
+    .wash-layer.mood-peach {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 159, 67, 0.55), transparent 52%),
+        radial-gradient(circle at 80% 30%, rgba(255, 107, 139, 0.55), transparent 52%),
+        radial-gradient(circle at 45% 75%, rgba(255, 217, 61, 0.55), transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(199, 164, 255, 0.55), transparent 50%);
+    }
+
+    .wash-layer.mood-twilight {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(199, 164, 255, 0.75), transparent 52%),
+        radial-gradient(circle at 82% 22%, rgba(112, 214, 255, 0.60), transparent 52%),
+        radial-gradient(circle at 50% 80%, rgba(255, 107, 139, 0.45), transparent 55%),
+        radial-gradient(circle at 15% 80%, rgba(92, 225, 184, 0.45), transparent 52%);
+    }
+
+    @keyframes slowDrift {
+      0%   { transform: translate(0%, 0%) scale(1); }
+      50%  { transform: translate(3%, -2%) scale(1.06); }
+      100% { transform: translate(-3%, 2%) scale(1.03); }
+    }
+
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .ambient-layout {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 76px 20px 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    @media (max-width: 840px) {
+      .ambient-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(18px);
+      border: 2.5px solid rgba(30, 27, 46, 0.85);
+      border-radius: 30px;
+      box-shadow: 0 18px 45px rgba(30, 27, 46, 0.09);
+      padding: 30px 26px;
+      text-align: center;
+    }
+
+    .glass-card h1,
+    .glass-card h2 {
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+
+    .lounge-sub {
+      font-size: 0.96rem;
+      opacity: 0.85;
+      margin-bottom: 20px;
+    }
+
+    .timer-display {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-size: clamp(3.2rem, 8vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin: 6px 0 16px;
+    }
+
+    .preset-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(30, 27, 46, 0.15);
+      margin: 18px 0;
+    }
+
+    .settings-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.72;
+      margin-bottom: 10px;
+    }
+
+    .breath-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 16px;
+    }
+
+    .breath-wrap.show {
+      display: flex;
+    }
+
+    .breath-orb {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.92), rgba(92, 225, 184, 0.58), rgba(199, 164, 255, 0.68));
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 36px rgba(199, 164, 255, 0.55);
+      animation: breatheOrb 12s ease-in-out infinite;
+    }
+
+    .breath-text {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    @keyframes breatheOrb {
+      0%   { transform: scale(0.72); opacity: 0.75; }
+      33%  { transform: scale(1.18); opacity: 1; }
+      50%  { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(0.72); opacity: 0.75; }
+    }
+
+    .status-note {
+      font-size: 0.92rem;
+      min-height: 1.4em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* Spotify / YouTube Embed Panel */
+    .embed-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .embed-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 0.92rem;
+      min-width: 0;
+    }
+
+    .embed-frame-wrap {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2.5px solid var(--ink);
+      background: rgba(255, 255, 255, 0.7);
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .embed-frame-wrap iframe {
+      width: 100%;
+      height: 310px;
+      border: 0;
+      display: block;
+    }
+
+    .embed-hint {
+      font-size: 0.82rem;
+      opacity: 0.75;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    /* Zen Mode: keeps music playing invisibly while clearing the whole screen! */
+    body.zen-mode .ambient-layout,
+    body.zen-mode .sidebar-toggle {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+    }
+
+    .zen-hud {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    body.zen-mode .zen-hud {
+      opacity: 0.88;
+      pointer-events: auto;
+    }
+
+    .zen-pill {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(30, 27, 46, 0.55);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="ambient-page" data-page="ambient">
+
+  <div id="wash-layer" class="wash-layer mood-rainbow"></div>
+  <canvas id="ambient-canvas"></canvas>
+
+  <main class="ambient-layout">
+    <!-- Left Card: Timer, Moods & Breathing -->
+    <section class="glass-card">
+      <h1>☁️ Ambient Lounge</h1>
+      <p class="lounge-sub">Take a breather, meditate, or hide the UI for a pure drifting background.</p>
+
+      <div id="breath-wrap" class="breath-wrap">
+        <div class="breath-orb"></div>
+        <div id="breath-text" class="breath-text">Breathe in…</div>
+      </div>
+
+      <div id="timer-display" class="timer-display">05:00</div>
+      <div id="status-note" class="status-note"></div>
+
+      <div class="preset-row">
+        <button class="chip-btn" data-mins="3">3 min</button>
+        <button class="chip-btn active" data-mins="5">5 min</button>
+        <button class="chip-btn" data-mins="10">10 min</button>
+        <button class="chip-btn" data-mins="25">25 min</button>
+      </div>
+
+      <div class="control-row">
+        <button id="toggle-timer-btn" class="big-button big-button-mint">▶ Start Timer</button>
+        <button id="reset-timer-btn" class="big-button big-button-secondary">↺ Reset</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <span class="settings-label">Color Wash Mood</span>
+      <div class="preset-row">
+        <button class="chip-btn mood-btn active" data-mood="mood-rainbow">🌈 Full Wash</button>
+        <button class="chip-btn mood-btn" data-mood="mood-lagoon">🫧 Lagoon</button>
+        <button class="chip-btn mood-btn" data-mood="mood-peach">🍑 Warm Peach</button>
+        <button class="chip-btn mood-btn" data-mood="mood-twilight">🌙 Twilight</button>
+      </div>
+
+      <div class="preset-row" style="margin-bottom: 0;">
+        <button id="breath-toggle" class="chip-btn">🌬️ Breathing Guide: Off</button>
+        <button id="zen-btn" class="chip-btn">✨ Background Mode (Hide UI)</button>
+      </div>
+    </section>
+
+    <!-- Right Card: Spotify / YouTube Background Player -->
+    <section class="glass-card">
+      <h2>🎵 Background Sound</h2>
+      <p class="lounge-sub">Paste any Spotify or YouTube link — it keeps playing even in Background Mode!</p>
+
+      <div class="preset-row">
+        <button class="chip-btn media-preset active" data-url="https://open.spotify.com/playlist/37i9dQZF1DX3Ogo9pFvBkY">🌿 Ambient Chill (Spotify)</button>
+        <button class="chip-btn media-preset" data-url="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn">🎧 Lofi Beats (Spotify)</button>
+        <button class="chip-btn media-preset" data-url="https://www.youtube.com/watch?v=jfKfPfyJRdk">☕ Lofi Radio (YouTube)</button>
+      </div>
+
+      <form id="embed-form" class="embed-form">
+        <input
+          id="embed-url"
+          class="embed-input"
+          type="url"
+          placeholder="Paste a Spotify or YouTube URL…"
+          aria-label="Spotify or YouTube URL"
+        />
+        <button type="submit" class="chip-btn active">Load</button>
+      </form>
+
+      <div id="embed-container" class="embed-frame-wrap"></div>
+
+      <p class="embed-hint">
+        💡 Tip: Spotify links (playlist, album, or track) and YouTube links work automatically.
+        If a YouTube video blocks local file preview, it will play smoothly once we put the site online!
+      </p>
+    </section>
+  </main>
+
+  <div class="zen-hud">
+    <span id="zen-clock" class="zen-pill" style="cursor: default;">05:00</span>
+    <button id="exit-zen-btn" class="zen-pill">Show Controls</button>
+  </div>
+
+  <script src="sidebar.js"></script>
+  <script>
+    /* 1. SOOTHING FLOATING BUBBLES CANVAS */
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d');
+    let bubbles = [];
+    const mouse = { x: -9999, y: -9999 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createBubbles() {
+      bubbles = [];
+      const count = Math.min(28, Math.max(14, Math.floor(window.innerWidth / 55)));
+      for (let i = 0; i < count; i++) {
+        bubbles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 18 + Math.random() * 52,
+          speedY: 0.22 + Math.random() * 0.45,
+          driftAngle: Math.random() * Math.PI * 2,
+          driftSpeed: 0.005 + Math.random() * 0.008,
+          alpha: 0.16 + Math.random() * 0.22
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => { resizeCanvas(); createBubbles(); });
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+    function animateBubbles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const b of bubbles) {
+        b.y -= b.speedY;
+        b.driftAngle += b.driftSpeed;
+        b.x += Math.sin(b.driftAngle) * 0.35;
+
+        const dx = b.x - mouse.x;
+        const dy = b.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < b.r + 70 && dist > 0) {
+          b.x += (dx / dist) * 0.8;
+          b.y += (dy / dist) * 0.8;
+        }
+
+        if (b.y + b.r < -20) {
+          b.y = canvas.height + b.r + 10;
+          b.x = Math.random() * canvas.width;
+        }
+
+        const grad = ctx.createRadialGradient(
+          b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1,
+          b.x, b.y, b.r
+        );
+        grad.addColorStop(0, `rgba(255, 255, 255, ${b.alpha + 0.35})`);
+        grad.addColorStop(0.7, `rgba(255, 255, 255, ${b.alpha * 0.4})`);
+        grad.addColorStop(1, `rgba(255, 255, 255, ${b.alpha + 0.18})`);
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${b.alpha + 0.25})`;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.16, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${b.alpha + 0.35})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateBubbles);
+    }
+
+    resizeCanvas();
+    createBubbles();
+    animateBubbles();
+
+    /* 2. MEDITATION / FOCUS TIMER */
+    const timerDisplay = document.getElementById('timer-display');
+    const zenClock = document.getElementById('zen-clock');
+    const statusNote = document.getElementById('status-note');
+    const toggleBtn = document.getElementById('toggle-timer-btn');
+    const resetBtn = document.getElementById('reset-timer-btn');
+    const presetBtns = document.querySelectorAll('[data-mins]');
+
+    let selectedSeconds = 5 * 60;
+    let remainingSeconds = selectedSeconds;
+    let timerInterval = null;
+    let isRunning = false;
+
+    function formatTime(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const formatted = formatTime(remainingSeconds);
+      timerDisplay.textContent = formatted;
+      zenClock.textContent = formatted;
+    }
+
+    function playGentleChime() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        [528, 792].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.16 : 0.06, audioCtx.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.5);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 3.6);
+        });
+      } catch (e) {}
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      toggleBtn.textContent = '▶ Start Timer';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (isRunning) {
+        stopTimer();
+        statusNote.textContent = 'Paused — take your time.';
+      } else {
+        if (remainingSeconds <= 0) remainingSeconds = selectedSeconds;
+        isRunning = true;
+        toggleBtn.textContent = '⏸ Pause';
+        statusNote.textContent = 'Relax & breathe…';
+        timerInterval = setInterval(() => {
+          remainingSeconds--;
+          updateTimerUI();
+          if (remainingSeconds <= 0) {
+            stopTimer();
+            statusNote.textContent = '✨ Session complete — well done!';
+            playGentleChime();
+          }
+        }, 1000);
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopTimer();
+      remainingSeconds = selectedSeconds;
+      statusNote.textContent = '';
+      updateTimerUI();
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        stopTimer();
+        selectedSeconds = Number(btn.dataset.mins) * 60;
+        remainingSeconds = selectedSeconds;
+        statusNote.textContent = '';
+        updateTimerUI();
+      });
+    });
+
+    /* 3. MOOD, BREATHING & ZEN MODE */
+    const washLayer = document.getElementById('wash-layer');
+    document.querySelectorAll('.mood-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        washLayer.className = `wash-layer ${btn.dataset.mood}`;
+      });
+    });
+
+    const breathToggle = document.getElementById('breath-toggle');
+    const breathWrap = document.getElementById('breath-wrap');
+    const breathText = document.getElementById('breath-text');
+    let breathInterval = null;
+    let breathOn = false;
+
+    function runBreathCycle() {
+      breathText.textContent = 'Breathe in…';
+      setTimeout(() => { if (breathOn) breathText.textContent = 'Hold softly…'; }, 4000);
+      setTimeout(() => { if (breathOn) breathText.textContent = 'Breathe out…'; }, 6000);
+    }
+
+    breathToggle.addEventListener('click', () => {
+      breathOn = !breathOn;
+      breathWrap.classList.toggle('show', breathOn);
+      breathToggle.classList.toggle('active', breathOn);
+      breathToggle.textContent = breathOn ? '🌬️ Breathing Guide: On' : '🌬️ Breathing Guide: Off';
+      clearInterval(breathInterval);
+      if (breathOn) {
+        runBreathCycle();
+        breathInterval = setInterval(runBreathCycle, 12000);
+      }
+    });
+
+    document.getElementById('zen-btn').addEventListener('click', () => {
+      document.body.classList.add('zen-mode');
+    });
+    document.getElementById('exit-zen-btn').addEventListener('click', () => {
+      document.body.classList.remove('zen-mode');
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.body.classList.remove('zen-mode');
+    });
+
+    /* 4. SPOTIFY & YOUTUBE EMBED HELPER */
+    const embedContainer = document.getElementById('embed-container');
+    const embedForm = document.getElementById('embed-form');
+    const embedInput = document.getElementById('embed-url');
+    const mediaPresets = document.querySelectorAll('.media-preset');
+
+    function toEmbedUrl(rawUrl) {
+      const url = rawUrl.trim();
+      // Spotify: playlist, track, album, episode, show
+      const spotMatch = url.match(/open\.spotify\.com\/(playlist|track|album|episode|show)\/([a-zA-Z0-9]+)/);
+      if (spotMatch) {
+        return `https://open.spotify.com/embed/${spotMatch[1]}/${spotMatch[2]}?utm_source=generator&theme=0`;
+      }
+      // YouTube playlist
+      const ytList = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      const ytVid = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      if (ytVid) {
+        return `https://www.youtube.com/embed/${ytVid[1]}${ytList ? `?list=${ytList[1]}` : ''}`;
+      }
+      if (ytList) {
+        return `https://www.youtube.com/embed/videoseries?list=${ytList[1]}`;
+      }
+      return null;
+    }
+
+    function loadMedia(rawUrl) {
+      const embedSrc = toEmbedUrl(rawUrl);
+      if (!embedSrc) {
+        embedContainer.innerHTML = `<p style="padding:20px;font-weight:600;">Hmm, please paste a valid Spotify or YouTube link!</p>`;
+        return;
+      }
+      localStorage.setItem('ambientMediaUrl', rawUrl);
+      embedContainer.innerHTML = `
+        <iframe
+          src="${embedSrc}"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          title="Ambient background player">
+        </iframe>
+      `;
+    }
+
+    embedForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!embedInput.value.trim()) return;
+      mediaPresets.forEach((b) => b.classList.remove('active'));
+      loadMedia(embedInput.value);
+    });
+
+    mediaPresets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mediaPresets.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        embedInput.value = '';
+        loadMedia(btn.dataset.url);
+      });
+    });
+
+    // Load saved link or default Spotify ambient playlist
+    const savedMedia = localStorage.getItem('ambientMediaUrl') || 'https://open.spotify.com/playlist/37i9dQZF1DX3Ogo9pFvBkY';
+    loadMedia(savedMedia);
+    updateTimerUI();
+  </script>
+</body>
+</html>

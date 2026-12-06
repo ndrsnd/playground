@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Creative Playground</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .hero-with-clock {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      text-align: left;
+      padding: 40px 36px;
+    }
+
+    .hero-with-clock .intro {
+      margin: 0;
+    }
+
+    @media (max-width: 780px) {
+      .hero-with-clock {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+        padding: 36px 22px;
+      }
+    }
+
+    /* Quirky Interactive Analog Clock */
+    .clock-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .analog-clock {
+      position: relative;
+      width: 154px;
+      height: 154px;
+      border-radius: 50%;
+      border: 3.5px solid var(--ink);
+      background: radial-gradient(circle at 35% 30%, #ffffff, #fff6e6);
+      box-shadow: 5px 5px 0 var(--ink);
+      touch-action: none;
+      transition: background 0.5s ease, box-shadow 0.4s ease;
+    }
+
+    .analog-clock.is-evening {
+      background: radial-gradient(circle at 35% 30%, #453578, #1e1b2e);
+      box-shadow: 0 0 24px rgba(199, 164, 255, 0.7), 5px 5px 0 var(--ink);
+    }
+
+    .clock-num {
+      position: absolute;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink);
+      pointer-events: none;
+    }
+
+    .analog-clock.is-evening .clock-num {
+      color: #fff6e6;
+    }
+
+    .num-12 { top: 8px; left: 50%; transform: translateX(-50%); }
+    .num-3  { right: 11px; top: 50%; transform: translateY(-50%); }
+    .num-6  { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .num-9  { left: 11px; top: 50%; transform: translateY(-50%); }
+
+    /* Minute hand (real time) */
+    .hand-minute {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 3.5px;
+      height: 50px;
+      margin-left: -1.75px;
+      background: var(--ink);
+      border-radius: 999px;
+      transform-origin: bottom center;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .analog-clock.is-evening .hand-minute {
+      background: #c7a4ff;
+      opacity: 0.8;
+    }
+
+    /* Draggable Hour Hand ("hour tongue") */
+    .hand-hour-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 28px;
+      height: 52px;
+      margin-left: -14px;
+      transform-origin: bottom center;
+      cursor: grab;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hand-hour-wrap:active {
+      cursor: grabbing;
+    }
+
+    .hand-hour-bar {
+      width: 8px;
+      height: 44px;
+      margin-top: 8px;
+      background: var(--coral);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 0 0 0 rgba(255, 107, 139, 0.5);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .hand-hour-wrap:hover .hand-hour-bar {
+      background: var(--sun);
+      transform: scaleX(1.15);
+    }
+
+    .clock-center-pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: var(--sun);
+      border: 2.5px solid var(--ink);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .clock-readout-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .clock-pill {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .clock-pill.evening-pill {
+      background: #2d2647;
+      color: #ffd93d;
+    }
+
+    .clock-reset-btn {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--mint);
+      color: var(--ink);
+      cursor: pointer;
+      display: none;
+    }
+
+    .clock-reset-btn.show {
+      display: inline-block;
+    }
+
+    /* Dance Floor Locked vs. Unlocked States */
+    .room-square.dance-locked {
+      background: linear-gradient(145deg, #e5e1ee, #cfc7e0);
+      opacity: 0.88;
+      border-style: dashed;
+    }
+
+    .room-square.dance-locked .room-cta {
+      background: rgba(30, 27, 46, 0.55);
+    }
+
+    .room-square.dance-unlocked-pop {
+      animation: unlockPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes unlockPop {
+      0%   { transform: scale(0.95); }
+      50%  { transform: scale(1.05) rotate(-2deg); }
+      100% { transform: scale(1); }
+    }
+
+    .room-square.shake {
+      animation: gentleShake 0.36s ease;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(-6px); }
+      75%      { transform: translateX(6px); }
+    }
+
+    .locked-whisper {
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 1.2em;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      color: #5b4b8a;
+    }
+  </style>
+</head>
+<body data-page="home">
+
+  <header class="site-header">
+    <span class="pill-tag">✦ Open ☰ Menu anytime to fold out the sidebar</span>
+  </header>
+
+  <main>
+    <!-- Welcome Hero + Interactive Clock Easter Egg -->
+    <section class="hero hero-with-clock">
+      <div>
+        <div class="badge">🌈 Welcome in — pick a square!</div>
+        <h1>My <span class="highlight">colorful</span> corner of the internet.</h1>
+        <p class="intro">
+          Click any room below to jump in — challenge a bot in the Arcade, chill out in the
+          Ambient Lounge, visit the Dance Floor after dark, or check my Bookshelf.
+        </p>
+      </div>
+
+      <!-- Little Front-Page Clock (drag the coral hour hand to time-travel!) -->
+      <div class="clock-widget" title="Psst… try dragging the pink hour hand!">
+        <div id="analog-clock" class="analog-clock">
+          <span class="clock-num num-12">12</span>
+          <span class="clock-num num-3">3</span>
+          <span class="clock-num num-6">6</span>
+          <span class="clock-num num-9">9</span>
+          <div id="hand-minute" class="hand-minute"></div>
+          <div id="hand-hour" class="hand-hour-wrap" role="slider" aria-label="Draggable clock hour hand">
+            <div class="hand-hour-bar"></div>
+          </div>
+          <div class="clock-center-pin"></div>
+        </div>
+        <div class="clock-readout-row">
+          <button id="clock-readout" class="clock-pill" title="Click to toggle AM/PM">☀️ 12:00</button>
+          <button id="clock-reset" class="clock-reset-btn">↺ Real time</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clickable Squares Grid -->
+    <section>
+      <div class="section-heading">
+        <h2>✨ Choose Your Room</h2>
+        <span class="pill-tag">4 spaces ready</span>
+      </div>
+
+      <div class="rooms-grid">
+        <!-- Square 1: Arcade -->
+        <a class="room-square game-card-pink" href="arcade.html">
+          <div>
+            <div class="game-top">
+              <span class="game-icon">🕹️</span>
+              <span class="game-tag">3 Games</span>
+            </div>
+            <h3>The Arcade</h3>
+            <p>Play UNO, Chess, and Battleships against a smart bot with Easy, Medium, and Expert modes.</p>
+          </div>
+          <span class="room-cta">Play Games →</span>
+        </a>
+
+        <!-- Square 2: Ambient Lounge -->
+        <a class="room-square game-card-lavender" href="ambient.html">
+          <div>
+            <div class="game-top">
+              <span class="game-icon">☁️</span>
+              <span class="game-tag">Unwind</span>
+            </div>
+            <h3>Ambient Lounge</h3>
+            <p>Smooth drifting color washes, floating bubbles, a meditation timer, and music in the background.</p>
+          </div>
+          <span class="room-cta">Relax Here →</span>
+        </a>
+
+        <!-- Square 3: Dance Floor (Evening Only — unlocked by the clock!) -->
+        <a id="dance-square" class="room-square game-card-sun" href="dancefloor.html">
+          <div>
+            <div class="game-top">
+              <span class="game-icon">🪩</span>
+              <span id="dance-status-tag" class="game-tag">Evening Only</span>
+            </div>
+            <h3>Dance Floor</h3>
+            <p id="dance-desc">A disco dance floor with your YouTube tracklist on the side and both cats grooving in the center!</p>
+            <div id="locked-whisper" class="locked-whisper"></div>
+          </div>
+          <span id="dance-cta" class="room-cta">Hit the Floor →</span>
+        </a>
+
+        <!-- Square 4: My Bookshelf -->
+        <a class="room-square game-card-mint" href="bookshelf.html">
+          <div>
+            <div class="game-top">
+              <span class="game-icon">📚</span>
+              <span class="game-tag">Reading Log</span>
+            </div>
+            <h3>My Bookshelf</h3>
+            <p>Keep track of the books I'm reading and jot down quick summaries so I always remember where I left off.</p>
+          </div>
+          <span class="room-cta">Open Shelf →</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built from scratch with curiosity &amp; color ✦ 2026</p>
+  </footer>
+
+  <script src="sidebar.js"></script>
+  <script>
+    /* =========================================
+       INTERACTIVE CLOCK EASTER EGG
+       Dance Floor is open 18:00–04:00.
+       Drag the hour hand (or click AM/PM) to bend time!
+       ========================================= */
+    const clockEl = document.getElementById('analog-clock');
+    const handHourEl = document.getElementById('hand-hour');
+    const handMinEl = document.getElementById('hand-minute');
+    const readoutBtn = document.getElementById('clock-readout');
+    const resetBtn = document.getElementById('clock-reset');
+    const danceSquare = document.getElementById('dance-square');
+    const danceTag = document.getElementById('dance-status-tag');
+    const danceCta = document.getElementById('dance-cta');
+    const danceDesc = document.getElementById('dance-desc');
+    const lockedWhisper = document.getElementById('locked-whisper');
+
+    const STORAGE_KEY = 'playgroundCustomHour';
+    let customHour = localStorage.getItem(STORAGE_KEY) !== null
+      ? Number(localStorage.getItem(STORAGE_KEY))
+      : null;
+
+    let dragging = false;
+    let lastHour12 = null;
+    let wasOpen = null;
+
+    function getEffectiveHour() {
+      if (customHour !== null && !Number.isNaN(customHour)) return customHour;
+      const now = new Date();
+      return now.getHours() + now.getMinutes() / 60;
+    }
+
+    function isEvening(hour24) {
+      const h = ((hour24 % 24) + 24) % 24;
+      return h >= 18 || h < 4;
+    }
+
+    function updateClockAndDoor() {
+      const now = new Date();
+      const mins = now.getMinutes();
+      const effHour = getEffectiveHour();
+      const wholeHour = Math.floor(((effHour % 24) + 24) % 24);
+      const evening = isEvening(effHour);
+
+      // Rotate hands
+      const hourAngle = (effHour % 12) * 30;
+      const minAngle = mins * 6;
+      handHourEl.style.transform = `rotate(${hourAngle}deg)`;
+      handMinEl.style.transform = `rotate(${minAngle}deg)`;
+
+      // Evening glow on clock face
+      clockEl.classList.toggle('is-evening', evening);
+      readoutBtn.classList.toggle('evening-pill', evening);
+
+      const hh = String(wholeHour).padStart(2, '0');
+      const mm = String(mins).padStart(2, '0');
+      readoutBtn.textContent = `${evening ? '🌙' : '☀️'} ${hh}:${mm}`;
+      resetBtn.classList.toggle('show', customHour !== null);
+
+      // Update Dance Floor card lock/unlock state
+      if (evening) {
+        danceSquare.classList.remove('dance-locked');
+        danceTag.textContent = '✨ Open Now';
+        danceCta.textContent = 'Hit the Floor →';
+        danceDesc.textContent = 'A disco dance floor with your YouTube tracklist on the side and both cats grooving in the center!';
+        lockedWhisper.textContent = customHour !== null ? '🕰️ Time-travel VIP pass active!' : '';
+
+        if (wasOpen === false) {
+          danceSquare.classList.remove('dance-unlocked-pop');
+          void danceSquare.offsetWidth;
+          danceSquare.classList.add('dance-unlocked-pop');
+        }
+      } else {
+        danceSquare.classList.add('dance-locked');
+        danceTag.textContent = '🔒 Opens 18:00';
+        danceCta.textContent = 'Closed (Daytime)';
+        danceDesc.textContent = 'The velvet rope is up during the day — doors open at 18:00 for evening disco vibes.';
+      }
+      wasOpen = evening;
+    }
+
+    function setHourFromPointer(clientX, clientY) {
+      const rect = clockEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+
+      const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
+      const newHour12 = deg / 30; // 0..12
+
+      const current24 = getEffectiveHour();
+      let isPM = Math.floor(current24) >= 12;
+
+      // Smoothly flip AM <-> PM whenever the hour hand crosses 12 o'clock
+      if (lastHour12 !== null) {
+        if ((lastHour12 > 9 && newHour12 < 3) || (lastHour12 < 3 && newHour12 > 9)) {
+          isPM = !isPM;
+        }
+      }
+      lastHour12 = newHour12;
+
+      customHour = (newHour12 % 12) + (isPM ? 12 : 0);
+      localStorage.setItem(STORAGE_KEY, String(customHour));
+      updateClockAndDoor();
+    }
+
+    handHourEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      lastHour12 = getEffectiveHour() % 12;
+      clockEl.setPointerCapture?.(e.pointerId);
+    });
+
+    clockEl.addEventListener('pointerdown', (e) => {
+      // Allow grabbing anywhere on the dial so it feels super effortless
+      if (e.target === clockEl || e.target.closest('#hand-hour')) {
+        e.preventDefault();
+        dragging = true;
+        lastHour12 = getEffectiveHour() % 12;
+        setHourFromPointer(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      setHourFromPointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+      lastHour12 = null;
+    });
+
+    // Clicking the digital pill also flips AM/PM (+12h) as a handy shortcut
+    readoutBtn.addEventListener('click', () => {
+      const cur = getEffectiveHour();
+      customHour = (cur + 12) % 24;
+      localStorage.setItem(STORAGE_KEY, String(customHour));
+      updateClockAndDoor();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      customHour = null;
+      localStorage.removeItem(STORAGE_KEY);
+      lockedWhisper.textContent = '';
+      updateClockAndDoor();
+    });
+
+    // Intercept Dance Floor click if daytime!
+    danceSquare.addEventListener('click', (e) => {
+      if (!isEvening(getEffectiveHour())) {
+        e.preventDefault();
+        danceSquare.classList.remove('shake');
+        void danceSquare.offsetWidth;
+        danceSquare.classList.add('shake');
+        lockedWhisper.textContent = 'Psst… doors open at 18:00 (unless you move the clock 🕰️)';
+      }
+    });
+
+    updateClockAndDoor();
+    setInterval(updateClockAndDoor, 15000);
+  </script>
+</body>
+</html>

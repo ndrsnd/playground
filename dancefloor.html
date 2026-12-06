@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dance Floor — My Creative Playground</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* Velvet Rope Closed Screen (when visiting during daytime) */
+    .velvet-gate {
+      display: none;
+      max-width: 620px;
+      margin: 30px auto 60px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--ink);
+      border-radius: 30px;
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 44px 28px;
+      text-align: center;
+    }
+
+    .velvet-gate.show { display: block; }
+
+    .velvet-rope {
+      height: 12px;
+      margin: 22px auto;
+      max-width: 360px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(45deg, #e63956 0 14px, #b51737 14px 28px);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 5px 0 rgba(30, 27, 46, 0.2);
+    }
+
+    .velvet-gate h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    .velvet-hint {
+      margin: 14px auto 24px;
+      max-width: 440px;
+      font-size: 1.02rem;
+    }
+
+    /* Main Dance Floor Layout */
+    .dance-layout {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 20px 56px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .dance-layout.hidden { display: none; }
+
+    @media (max-width: 920px) {
+      .dance-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Side YouTube Tracklist Panel */
+    .playlist-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 20px;
+    }
+
+    .playlist-panel h2 {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.88rem;
+      opacity: 0.8;
+      margin-bottom: 12px;
+    }
+
+    .player-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #1e1b2e;
+      aspect-ratio: 16 / 9;
+      margin-bottom: 12px;
+    }
+
+    .player-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .now-playing-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff4d2;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .yt-ext-link {
+      color: var(--ink);
+      text-decoration: underline;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding-right: 2px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+
+    .track-item:hover {
+      background: #fff5cc;
+      transform: translateX(2px);
+    }
+
+    .track-item.active {
+      background: var(--sun);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .track-title {
+      flex: 1;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .track-del {
+      border: 1.5px solid var(--ink);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .track-del:hover {
+      background: var(--coral);
+      color: var(--white);
+    }
+
+    .add-track-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 2px dashed rgba(30, 27, 46, 0.22);
+    }
+
+    .add-track-form h3 {
+      font-size: 1rem;
+    }
+
+    .embed-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 0.88rem;
+    }
+
+    .track-error {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #c92a49;
+      min-height: 1.1em;
+    }
+
+    /* Center Dance Stage */
+    .stage-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 22px;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stage-top h1 { font-size: 1.9rem; }
+
+    .tempo-controls {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .disco-room {
+      position: relative;
+      height: 410px;
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, #3d2c6d 0%, #1e1b2e 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      --beat: 0.65s;
+    }
+
+    .disco-room.speed-chill  { --beat: 1.05s; }
+    .disco-room.speed-disco  { --beat: 0.65s; }
+    .disco-room.speed-turbo  { --beat: 0.38s; }
+    .disco-room.paused *     { animation-play-state: paused !important; }
+
+    .spotlight {
+      position: absolute;
+      top: -30px;
+      width: 190px;
+      height: 460px;
+      opacity: 0.24;
+      transform-origin: top center;
+      pointer-events: none;
+      filter: blur(8px);
+      transition: opacity 0.4s ease;
+    }
+
+    .disco-room.lights-off .spotlight { opacity: 0; }
+
+    .spot-1 {
+      left: 18%;
+      background: linear-gradient(180deg, #ff6b8b, transparent 85%);
+      animation: sweepLeft 4.5s ease-in-out infinite alternate;
+    }
+    .spot-2 {
+      right: 18%;
+      background: linear-gradient(180deg, #70d6ff, transparent 85%);
+      animation: sweepRight 4.1s ease-in-out infinite alternate;
+    }
+    .spot-3 {
+      left: 50%;
+      margin-left: -95px;
+      background: linear-gradient(180deg, #ffd93d, transparent 80%);
+      animation: sweepCenter 5.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes sweepLeft   { from { transform: rotate(-22deg); } to { transform: rotate(16deg); } }
+    @keyframes sweepRight  { from { transform: rotate(22deg); }  to { transform: rotate(-16deg); } }
+    @keyframes sweepCenter { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+
+    .disco-hanger {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .disco-string { width: 3px; height: 24px; background: #e2d9ff; }
+
+    .disco-ball {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.45) 0 6px, rgba(199,164,255,0.35) 6px 12px),
+        repeating-linear-gradient(0deg, rgba(112,214,255,0.5) 0 6px, rgba(255,107,139,0.45) 6px 12px);
+      box-shadow: 0 0 28px rgba(255, 217, 61, 0.75), 0 0 50px rgba(199, 164, 255, 0.55);
+      animation: spinGlow 3s linear infinite;
+    }
+
+    @keyframes spinGlow {
+      0%, 100% { filter: hue-rotate(0deg) brightness(1.05); }
+      50%      { filter: hue-rotate(70deg) brightness(1.25); }
+    }
+
+    .notes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .music-note {
+      position: absolute;
+      font-size: 1.5rem;
+      font-weight: 700;
+      animation: noteRise 2.4s ease-out forwards;
+    }
+
+    @keyframes noteRise {
+      0%   { opacity: 0; transform: translateY(0) scale(0.7) rotate(-10deg); }
+      20%  { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-120px) scale(1.25) rotate(18deg); }
+    }
+
+    .dance-floor-tiles {
+      position: absolute;
+      bottom: 0;
+      left: -10%;
+      width: 120%;
+      height: 125px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      transform: perspective(300px) rotateX(42deg);
+      transform-origin: bottom center;
+      border-top: 3px solid rgba(255, 255, 255, 0.4);
+      z-index: 1;
+    }
+
+    .floor-tile {
+      border: 1px solid rgba(30, 27, 46, 0.4);
+      animation: tilePulse calc(var(--beat) * 2) ease-in-out infinite alternate;
+    }
+
+    @keyframes tilePulse {
+      from { opacity: 0.55; filter: brightness(0.9); }
+      to   { opacity: 0.98; filter: brightness(1.25); }
+    }
+
+    /* Two Dancing Cats */
+    .cats-stage {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 44px;
+      margin-bottom: 42px;
+      width: 100%;
+    }
+
+    .cat-dancer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .cat-svg-wrap {
+      width: 138px;
+      height: 158px;
+      transform-origin: bottom center;
+      animation: catBounce var(--beat) ease-in-out infinite alternate;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .cat-dancer.cat-two .cat-svg-wrap { animation-delay: calc(var(--beat) * -0.5); }
+    .cat-dancer.move-wiggle .cat-svg-wrap { animation-name: catWiggle; }
+    .cat-dancer.move-jump .cat-svg-wrap   { animation-name: catJump; }
+
+    .cat-paw-left  { transform-origin: 42px 96px;  animation: pawWaveLeft var(--beat) ease-in-out infinite alternate; }
+    .cat-paw-right { transform-origin: 98px 96px;  animation: pawWaveRight var(--beat) ease-in-out infinite alternate; }
+    .cat-tail      { transform-origin: 104px 120px; animation: tailSwish calc(var(--beat) * 1.1) ease-in-out infinite alternate; }
+
+    .cat-name-tag {
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    @keyframes catBounce {
+      0%   { transform: translateY(0) scaleY(0.95) rotate(-5deg); }
+      100% { transform: translateY(-18px) scaleY(1.04) rotate(5deg); }
+    }
+
+    @keyframes catWiggle {
+      0%   { transform: translateX(-10px) rotate(-10deg) translateY(-4px); }
+      50%  { transform: translateX(0) rotate(0deg) translateY(-16px); }
+      100% { transform: translateX(10px) rotate(10deg) translateY(-4px); }
+    }
+
+    @keyframes catJump {
+      0%   { transform: translateY(0) scale(1.04, 0.92); }
+      100% { transform: translateY(-34px) scale(0.96, 1.07); }
+    }
+
+    @keyframes pawWaveLeft  { from { transform: rotate(-18deg); } to { transform: rotate(28deg); } }
+    @keyframes pawWaveRight { from { transform: rotate(18deg); }  to { transform: rotate(-28deg); } }
+    @keyframes tailSwish    { from { transform: rotate(-16deg); } to { transform: rotate(20deg); } }
+
+    /* Cat Customizer + Face Photo Uploader */
+    .customizer {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 14px;
+    }
+
+    .cat-config-box {
+      background: rgba(255, 248, 236, 0.88);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cat-config-box h3 { font-size: 1.05rem; }
+
+    .config-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .config-input,
+    .config-select {
+      flex: 1;
+      min-width: 100px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--sky);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .upload-label:hover { background: var(--sun); }
+
+    .upload-label input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body data-page="dancefloor">
+
+  <header class="site-header">
+    <a class="header-pill" href="index.html">← Back Home</a>
+  </header>
+
+  <!-- Daytime Velvet Rope Gate (hidden during evening or clock bypass) -->
+  <section id="velvet-gate" class="velvet-gate">
+    <div class="badge">🔒 Evening Venue</div>
+    <h1>🪩 Dance Floor Opens at 18:00</h1>
+    <div class="velvet-rope"></div>
+    <p class="velvet-hint">
+      The disco ball is resting while the sun is out! Come back between <strong>18:00 and 04:00</strong>…
+      or psst: try winding the little clock on the Home page 🕰️
+    </p>
+    <a class="big-button big-button-secondary" href="index.html">🏠 Back to Home Clock</a>
+  </section>
+
+  <!-- Actual Dance Floor -->
+  <main id="dance-layout" class="dance-layout">
+    <!-- SIDE CUSTOM YOUTUBE TRACKLIST -->
+    <aside class="playlist-panel">
+      <h2>🎵 Your YouTube Tracklist</h2>
+      <p class="panel-sub">Click any song to play it, or add your own YouTube links below!</p>
+
+      <div id="player-box" class="player-box"></div>
+
+      <div class="now-playing-bar">
+        <span id="now-playing-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Now playing…</span>
+        <a id="yt-ext-link" class="yt-ext-link" href="#" target="_blank" rel="noopener">Open YouTube ↗</a>
+      </div>
+
+      <div id="track-list" class="track-list"></div>
+
+      <form id="add-track-form" class="add-track-form">
+        <h3>➕ Add a YouTube Track</h3>
+        <input id="track-title-in" class="embed-input" type="text" placeholder="Track name (e.g., September - Earth, Wind & Fire)" required />
+        <input id="track-url-in" class="embed-input" type="url" placeholder="Paste YouTube URL (youtube.com or youtu.be)" required />
+        <div id="track-error" class="track-error"></div>
+        <button type="submit" class="big-button big-button-mint" style="padding: 9px 18px; font-size: 0.95rem;">Add &amp; Play Track</button>
+      </form>
+    </aside>
+
+    <!-- CENTER DANCE FLOOR -->
+    <section class="stage-card">
+      <div class="stage-top">
+        <h1>🪩 Dance Floor</h1>
+        <div class="tempo-controls">
+          <button class="chip-btn speed-btn" data-speed="speed-chill">Chill</button>
+          <button class="chip-btn speed-btn active" data-speed="speed-disco">Disco</button>
+          <button class="chip-btn speed-btn" data-speed="speed-turbo">Turbo!</button>
+          <button id="lights-btn" class="chip-btn active">💡 Lights</button>
+          <button id="pause-dance-btn" class="chip-btn">⏸ Pause</button>
+        </div>
+      </div>
+
+      <div id="disco-room" class="disco-room speed-disco">
+        <div class="spotlight spot-1"></div>
+        <div class="spotlight spot-2"></div>
+        <div class="spotlight spot-3"></div>
+
+        <div class="disco-hanger">
+          <div class="disco-string"></div>
+          <div class="disco-ball"></div>
+        </div>
+
+        <div id="notes-layer" class="notes-layer"></div>
+
+        <div class="cats-stage">
+          <div id="cat-1" class="cat-dancer cat-one" title="Click to change dance move!">
+            <div class="cat-svg-wrap" id="cat-1-svg"></div>
+            <span class="cat-name-tag" id="cat-1-label">Czuki</span>
+          </div>
+
+          <div id="cat-2" class="cat-dancer cat-two" title="Click to change dance move!">
+            <div class="cat-svg-wrap" id="cat-2-svg"></div>
+            <span class="cat-name-tag" id="cat-2-label">Mimi</span>
+          </div>
+        </div>
+
+        <div id="floor-tiles" class="dance-floor-tiles"></div>
+      </div>
+
+      <!-- Customize Both Cats + Upload Real Cat Faces -->
+      <div class="customizer">
+        <div class="cat-config-box">
+          <h3>🐱 Cat #1 (click cat to switch dance!)</h3>
+          <div class="config-row">
+            <input id="cat1-name" class="config-input" type="text" placeholder="Cat #1 name" />
+            <select id="cat1-coat" class="config-select">
+              <option value="ginger">Orange Tabby</option>
+              <option value="grey">Grey Tabby</option>
+              <option value="tuxedo">Tuxedo</option>
+              <option value="void">Black Void</option>
+              <option value="snow">Snow White</option>
+              <option value="calico">Calico</option>
+            </select>
+          </div>
+          <div class="config-row">
+            <label class="upload-label">
+              📷 Upload Cat Face
+              <input id="cat1-photo" type="file" accept="image/*" />
+            </label>
+            <button id="cat1-clear-photo" type="button" class="chip-btn" style="font-size:0.8rem;padding:5px 10px;">↺ Cartoon face</button>
+          </div>
+        </div>
+
+        <div class="cat-config-box">
+          <h3>🐱 Cat #2 (click cat to switch dance!)</h3>
+          <div class="config-row">
+            <input id="cat2-name" class="config-input" type="text" placeholder="Cat #2 name" />
+            <select id="cat2-coat" class="config-select">
+              <option value="grey">Grey Tabby</option>
+              <option value="ginger">Orange Tabby</option>
+              <option value="tuxedo">Tuxedo</option>
+              <option value="void">Black Void</option>
+              <option value="snow">Snow White</option>
+              <option value="calico">Calico</option>
+            </select>
+          </div>
+          <div class="config-row">
+            <label class="upload-label">
+              📷 Upload Cat Face
+              <input id="cat2-photo" type="file" accept="image/*" />
+            </label>
+            <button id="cat2-clear-photo" type="button" class="chip-btn" style="font-size:0.8rem;padding:5px 10px;">↺ Cartoon face</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sidebar.js"></script>
+  <script>
+    /* =========================================
+       1. EVENING-ONLY GATE (Matches Home Clock!)
+       ========================================= */
+    function isEveningNow() {
+      const saved = localStorage.getItem('playgroundCustomHour');
+      const hour24 = saved !== null && !Number.isNaN(Number(saved))
+        ? Number(saved)
+        : new Date().getHours() + new Date().getMinutes() / 60;
+      const h = ((hour24 % 24) + 24) % 24;
+      return h >= 18 || h < 4;
+    }
+
+    const velvetGate = document.getElementById('velvet-gate');
+    const danceLayout = document.getElementById('dance-layout');
+
+    if (!isEveningNow()) {
+      velvetGate.classList.add('show');
+      danceLayout.classList.add('hidden');
+    }
+
+    /* =========================================
+       2. COLORFUL GLOWING DANCE FLOOR TILES
+       ========================================= */
+    const tileColors = ['#ff6b8b', '#ffd93d', '#5ce1b8', '#70d6ff', '#c7a4ff', '#ff9f43'];
+    const floorTiles = document.getElementById('floor-tiles');
+    for (let i = 0; i < 24; i++) {
+      const tile = document.createElement('div');
+      tile.className = 'floor-tile';
+      tile.style.background = tileColors[i % tileColors.length];
+      tile.style.animationDelay = `${(i % 6) * 0.16}s`;
+      floorTiles.appendChild(tile);
+    }
+
+    /* =========================================
+       3. DANCING CATS + REAL PHOTO FACE SUPPORT
+       ========================================= */
+    const COATS = {
+      ginger: { body: '#ff9f43', belly: '#ffe6c7', stripe: '#d96b1f', earInner: '#ffb3c6', eye: '#1e1b2e', tabby: true },
+      grey:   { body: '#a6b1c4', belly: '#e9eef7', stripe: '#647087', earInner: '#ffb3c6', eye: '#1e1b2e', tabby: true },
+      tuxedo: { body: '#2c293d', belly: '#ffffff', stripe: '#1e1b2e', earInner: '#ff9ebb', eye: '#ffd93d' },
+      void:   { body: '#221f30', belly: '#2d2940', stripe: '#14121d', earInner: '#c7a4ff', eye: '#5ce1b8' },
+      snow:   { body: '#ffffff', belly: '#fff5f7', stripe: '#e5e0ee', earInner: '#ff9ebb', eye: '#70d6ff' },
+      calico: { body: '#fff8ef', belly: '#ffffff', stripe: '#ff8c42', earInner: '#ff9ebb', eye: '#1e1b2e', patch: '#2c293d' }
+    };
+
+    function renderCatSVG(coatKey, photoDataUrl, clipId) {
+      const c = COATS[coatKey] || COATS.ginger;
+      const calicoPatch = c.patch
+        ? `<ellipse cx="48" cy="116" rx="12" ry="14" fill="${c.stripe}" />`
+        : '';
+      const tabbyBodyStripes = c.tabby
+        ? `<line x1="40" y1="108" x2="49" y2="110" stroke="${c.stripe}" stroke-width="3.2" stroke-linecap="round"/>
+           <line x1="39" y1="118" x2="48" y2="118" stroke="${c.stripe}" stroke-width="3.2" stroke-linecap="round"/>
+           <line x1="100" y1="108" x2="91" y2="110" stroke="${c.stripe}" stroke-width="3.2" stroke-linecap="round"/>
+           <line x1="101" y1="118" x2="92" y2="118" stroke="${c.stripe}" stroke-width="3.2" stroke-linecap="round"/>`
+        : '';
+      const tabbyCheekStripes = c.tabby
+        ? `<line x1="37" y1="59" x2="45" y2="61" stroke="${c.stripe}" stroke-width="2.6" stroke-linecap="round"/>
+           <line x1="103" y1="59" x2="95" y2="61" stroke="${c.stripe}" stroke-width="2.6" stroke-linecap="round"/>`
+        : '';
+
+      const headMarkup = photoDataUrl
+        ? `
+          <defs>
+            <clipPath id="${clipId}">
+              <circle cx="70" cy="58" r="37" />
+            </clipPath>
+          </defs>
+          <!-- Real uploaded cat face cropped cleanly into a disco portrait head! -->
+          <circle cx="70" cy="58" r="39" fill="#ffd93d" stroke="#1e1b2e" stroke-width="3.5"/>
+          <image href="${photoDataUrl}" x="33" y="21" width="74" height="74" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})" />
+          <circle cx="70" cy="58" r="37" fill="none" stroke="#1e1b2e" stroke-width="3"/>
+        `
+        : `
+          <!-- Ears -->
+          <polygon points="38,52 34,20 62,38" fill="${c.body}" stroke="#1e1b2e" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="41,45 39,28 55,39" fill="${c.earInner}"/>
+          <polygon points="102,52 106,20 78,38" fill="${c.body}" stroke="#1e1b2e" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="99,45 101,28 85,39" fill="${c.earInner}"/>
+
+          <!-- Cartoon Head -->
+          <ellipse cx="70" cy="64" rx="36" ry="30" fill="${c.body}" stroke="#1e1b2e" stroke-width="3.5"/>
+          <line x1="70" y1="36" x2="70" y2="45" stroke="${c.stripe}" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="61" y1="38" x2="63" y2="46" stroke="${c.stripe}" stroke-width="3" stroke-linecap="round"/>
+          <line x1="79" y1="38" x2="77" y2="46" stroke="${c.stripe}" stroke-width="3" stroke-linecap="round"/>
+          ${tabbyCheekStripes}
+
+          <circle cx="55" cy="63" r="5" fill="${c.eye}"/>
+          <circle cx="53.5" cy="61" r="1.8" fill="#ffffff"/>
+          <circle cx="85" cy="63" r="5" fill="${c.eye}"/>
+          <circle cx="83.5" cy="61" r="1.8" fill="#ffffff"/>
+          <ellipse cx="46" cy="72" rx="6" ry="3.5" fill="#ff8fab" opacity="0.65"/>
+          <ellipse cx="94" cy="72" rx="6" ry="3.5" fill="#ff8fab" opacity="0.65"/>
+
+          <polygon points="66,69 74,69 70,74" fill="#ff6b8b"/>
+          <path d="M 63 76 Q 66.5 80 70 75 Q 73.5 80 77 76" fill="none" stroke="#1e1b2e" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="25" y1="67" x2="40" y2="69" stroke="#1e1b2e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="26" y1="74" x2="40" y2="73" stroke="#1e1b2e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="115" y1="67" x2="100" y2="69" stroke="#1e1b2e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="114" y1="74" x2="100" y2="73" stroke="#1e1b2e" stroke-width="2" stroke-linecap="round"/>
+        `;
+
+      return `
+        <svg viewBox="0 0 140 160" width="138" height="158" xmlns="http://www.w3.org/2000/svg">
+          <path class="cat-tail" d="M 102 120 Q 134 104 126 78" fill="none" stroke="${c.body}" stroke-width="11" stroke-linecap="round"/>
+          <path class="cat-tail" d="M 102 120 Q 134 104 126 78" fill="none" stroke="#1e1b2e" stroke-width="2.5" stroke-linecap="round"/>
+
+          <ellipse cx="70" cy="116" rx="34" ry="30" fill="${c.body}" stroke="#1e1b2e" stroke-width="3.5"/>
+          <ellipse cx="70" cy="120" rx="20" ry="20" fill="${c.belly}"/>
+          ${calicoPatch}
+          ${tabbyBodyStripes}
+
+          <ellipse cx="52" cy="144" rx="11" ry="7" fill="${c.belly}" stroke="#1e1b2e" stroke-width="3"/>
+          <ellipse cx="88" cy="144" rx="11" ry="7" fill="${c.belly}" stroke="#1e1b2e" stroke-width="3"/>
+
+          <g class="cat-paw-left">
+            <ellipse cx="34" cy="100" rx="11" ry="8" fill="${c.body}" stroke="#1e1b2e" stroke-width="3" transform="rotate(-25 34 100)"/>
+          </g>
+          <g class="cat-paw-right">
+            <ellipse cx="106" cy="100" rx="11" ry="8" fill="${c.body}" stroke="#1e1b2e" stroke-width="3" transform="rotate(25 106 100)"/>
+          </g>
+
+          ${headMarkup}
+        </svg>
+      `;
+    }
+
+    const defaultCats = {
+      cat1Name: 'Czuki', cat1Coat: 'ginger', cat1Photo: null,
+      cat2Name: 'Mimi',  cat2Coat: 'grey',   cat2Photo: null
+    };
+    const catState = { ...defaultCats, ...(JSON.parse(localStorage.getItem('dancingCats') || 'null') || {}) };
+
+    const cat1NameIn = document.getElementById('cat1-name');
+    const cat1CoatIn = document.getElementById('cat1-coat');
+    const cat2NameIn = document.getElementById('cat2-name');
+    const cat2CoatIn = document.getElementById('cat2-coat');
+
+    function syncCatsUI() {
+      cat1NameIn.value = catState.cat1Name;
+      cat1CoatIn.value = catState.cat1Coat;
+      cat2NameIn.value = catState.cat2Name;
+      cat2CoatIn.value = catState.cat2Coat;
+
+      document.getElementById('cat-1-label').textContent = catState.cat1Name || 'Cat 1';
+      document.getElementById('cat-2-label').textContent = catState.cat2Name || 'Cat 2';
+      document.getElementById('cat-1-svg').innerHTML = renderCatSVG(catState.cat1Coat, catState.cat1Photo, 'clip-cat-1');
+      document.getElementById('cat-2-svg').innerHTML = renderCatSVG(catState.cat2Coat, catState.cat2Photo, 'clip-cat-2');
+
+      try {
+        localStorage.setItem('dancingCats', JSON.stringify(catState));
+      } catch (e) {
+        // Ignore quota edge cases
+      }
+    }
+
+    // Resize & center-crop uploaded cat image neatly so it saves fast in localStorage
+    function processCatPhoto(file, onDone) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 220;
+          const off = document.createElement('canvas');
+          off.width = size;
+          off.height = size;
+          const octx = off.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          octx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          onDone(off.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('cat1-photo').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      processCatPhoto(file, (dataUrl) => { catState.cat1Photo = dataUrl; syncCatsUI(); });
+    });
+    document.getElementById('cat2-photo').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      processCatPhoto(file, (dataUrl) => { catState.cat2Photo = dataUrl; syncCatsUI(); });
+    });
+
+    document.getElementById('cat1-clear-photo').addEventListener('click', () => {
+      catState.cat1Photo = null;
+      document.getElementById('cat1-photo').value = '';
+      syncCatsUI();
+    });
+    document.getElementById('cat2-clear-photo').addEventListener('click', () => {
+      catState.cat2Photo = null;
+      document.getElementById('cat2-photo').value = '';
+      syncCatsUI();
+    });
+
+    cat1NameIn.addEventListener('input', () => { catState.cat1Name = cat1NameIn.value; syncCatsUI(); });
+    cat1CoatIn.addEventListener('change', () => { catState.cat1Coat = cat1CoatIn.value; syncCatsUI(); });
+    cat2NameIn.addEventListener('input', () => { catState.cat2Name = cat2NameIn.value; syncCatsUI(); });
+    cat2CoatIn.addEventListener('change', () => { catState.cat2Coat = cat2CoatIn.value; syncCatsUI(); });
+
+    const moves = ['', 'move-wiggle', 'move-jump'];
+    ['cat-1', 'cat-2'].forEach((id) => {
+      let idx = 0;
+      const el = document.getElementById(id);
+      el.addEventListener('click', () => {
+        el.classList.remove('move-wiggle', 'move-jump');
+        idx = (idx + 1) % moves.length;
+        if (moves[idx]) el.classList.add(moves[idx]);
+      });
+    });
+
+    syncCatsUI();
+
+    /* =========================================
+       4. DISCO CONTROLS & FLOATING NOTES
+       ========================================= */
+    const discoRoom = document.getElementById('disco-room');
+    const notesLayer = document.getElementById('notes-layer');
+    let dancing = true;
+
+    document.querySelectorAll('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        discoRoom.classList.remove('speed-chill', 'speed-disco', 'speed-turbo');
+        discoRoom.classList.add(btn.dataset.speed);
+      });
+    });
+
+    const lightsBtn = document.getElementById('lights-btn');
+    lightsBtn.addEventListener('click', () => {
+      discoRoom.classList.toggle('lights-off');
+      lightsBtn.classList.toggle('active');
+    });
+
+    const pauseBtn = document.getElementById('pause-dance-btn');
+    pauseBtn.addEventListener('click', () => {
+      dancing = !dancing;
+      discoRoom.classList.toggle('paused', !dancing);
+      pauseBtn.textContent = dancing ? '⏸ Pause' : '▶ Dance!';
+    });
+
+    const noteGlyphs = ['♪', '♫', '✦', '♬'];
+    setInterval(() => {
+      if (!dancing || danceLayout.classList.contains('hidden')) return;
+      const note = document.createElement('span');
+      note.className = 'music-note';
+      note.textContent = noteGlyphs[Math.floor(Math.random() * noteGlyphs.length)];
+      note.style.left = `${20 + Math.random() * 60}%`;
+      note.style.bottom = `${130 + Math.random() * 60}px`;
+      note.style.color = tileColors[Math.floor(Math.random() * tileColors.length)];
+      notesLayer.appendChild(note);
+      setTimeout(() => note.remove(), 2400);
+    }, 650);
+
+    /* =========================================
+       5. CUSTOM YOUTUBE TRACKLIST MANAGER
+       ========================================= */
+    const DEFAULT_TRACKS = [
+      { id: 't1', title: '✨ Synthwave / Retro Groove Radio', videoId: '4xDzrJKXOOY' },
+      { id: 't2', title: '🪩 Nu-Disco & Funky House Mix',     videoId: '5qap5aO4i9A' },
+      { id: 't3', title: '☕ Cozy Lofi Beats Radio',          videoId: 'jfKfPfyJRdk' }
+    ];
+
+    let tracks = JSON.parse(localStorage.getItem('danceYoutubeTracks') || 'null');
+    if (!tracks || !Array.isArray(tracks) || tracks.length === 0) {
+      tracks = DEFAULT_TRACKS;
+    }
+    let activeTrackId = tracks[0].id;
+
+    const playerBox = document.getElementById('player-box');
+    const nowPlayingTitle = document.getElementById('now-playing-title');
+    const ytExtLink = document.getElementById('yt-ext-link');
+    const trackListEl = document.getElementById('track-list');
+    const addTrackForm = document.getElementById('add-track-form');
+    const trackTitleIn = document.getElementById('track-title-in');
+    const trackUrlIn = document.getElementById('track-url-in');
+    const trackErrorEl = document.getElementById('track-error');
+
+    function extractYouTubeId(url) {
+      const m = url.trim().match(
+        /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|music\.youtube\.com\/watch\?.*v=)([a-zA-Z0-9_-]{11})/
+      );
+      return m ? m[1] : null;
+    }
+
+    function saveTracks() {
+      localStorage.setItem('danceYoutubeTracks', JSON.stringify(tracks));
+    }
+
+    function playTrack(track) {
+      if (!track) {
+        playerBox.innerHTML = `<div style="color:#fff;padding:24px;text-align:center;">Add a YouTube track below to start the party!</div>`;
+        nowPlayingTitle.textContent = 'No tracks yet';
+        ytExtLink.style.display = 'none';
+        return;
+      }
+      activeTrackId = track.id;
+      nowPlayingTitle.textContent = `🎵 ${track.title}`;
+      ytExtLink.style.display = 'inline';
+      ytExtLink.href = `https://www.youtube.com/watch?v=${track.videoId}`;
+      playerBox.innerHTML = `
+        <iframe
+          src="https://www.youtube.com/embed/${track.videoId}?rel=0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          title="${track.title.replace(/"/g, '&quot;')}">
+        </iframe>
+      `;
+      renderTrackList();
+    }
+
+    function renderTrackList() {
+      trackListEl.innerHTML = '';
+      tracks.forEach((t) => {
+        const row = document.createElement('div');
+        row.className = `track-item ${t.id === activeTrackId ? 'active' : ''}`;
+
+        const icon = document.createElement('span');
+        icon.textContent = t.id === activeTrackId ? '▶' : '♪';
+
+        const name = document.createElement('span');
+        name.className = 'track-title';
+        name.textContent = t.title;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'track-del';
+        delBtn.title = 'Remove track';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          tracks = tracks.filter((x) => x.id !== t.id);
+          saveTracks();
+          if (activeTrackId === t.id) {
+            playTrack(tracks[0] || null);
+          } else {
+            renderTrackList();
+          }
+        });
+
+        row.addEventListener('click', () => playTrack(t));
+        row.append(icon, name, delBtn);
+        trackListEl.appendChild(row);
+      });
+    }
+
+    addTrackForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      trackErrorEl.textContent = '';
+      const vid = extractYouTubeId(trackUrlIn.value);
+      if (!vid) {
+        trackErrorEl.textContent = 'Please paste a valid YouTube link (youtube.com or youtu.be).';
+        return;
+      }
+      const newTrack = {
+        id: `yt-${Date.now()}`,
+        title: trackTitleIn.value.trim() || 'My Dance Track',
+        videoId: vid
+      };
+      tracks.unshift(newTrack);
+      saveTracks();
+      trackTitleIn.value = '';
+      trackUrlIn.value = '';
+      playTrack(newTrack);
+    });
+
+    if (!danceLayout.classList.contains('hidden')) {
+      playTrack(tracks[0]);
+    }
+  </script>
+</body>
+</html>

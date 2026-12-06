@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battleships — The Arcade</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css" />
+
+  <style>
+    .ship-shell {
+      max-width: 980px;
+      margin: 0 auto 54px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .ship-shell h1 { font-size: 2.1rem; }
+
+    .status-banner {
+      background: #fff4d2;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-weight: 700;
+      margin: 12px auto 16px;
+      max-width: 680px;
+    }
+
+    .setup-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .boards-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 26px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .ocean-panel {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .ocean-panel h2 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+
+    .ocean-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      background: var(--ink);
+      padding: 4px;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      user-select: none;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      background: #c7f0ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .enemy-grid .cell {
+      background: #b9e4ff;
+      cursor: crosshair;
+    }
+
+    .enemy-grid .cell:hover:not(.tried) {
+      background: #ffd93d;
+      transform: scale(1.06);
+    }
+
+    .cell.ship       { background: #8f7ae6; }
+    .cell.preview-ok { background: #5ce1b8 !important; }
+    .cell.preview-no { background: #ff6b8b !important; }
+    .cell.miss       { background: #eef9ff; cursor: default; }
+    .cell.hit        { background: #ff6b8b; color: #fff; cursor: default; }
+    .cell.sunk       { background: #c92a49; color: #fff; cursor: default; }
+
+    .fleet-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .fleet-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+    }
+
+    .fleet-pill.sunk-pill {
+      background: #ffd1dc;
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+  </style>
+</head>
+<body data-page="arcade">
+
+  <header class="site-header">
+    <a class="header-pill" href="../arcade.html">← Back to Arcade</a>
+    <a class="header-pill" href="uno.html">🃏 UNO</a>
+    <a class="header-pill" href="chess.html">♟️ Chess</a>
+  </header>
+
+  <main>
+    <section class="ship-shell">
+      <h1>🚢 Battleships vs. Bot</h1>
+
+      <div class="difficulty-bar">
+        <span class="difficulty-label">Bot Difficulty:</span>
+        <button class="chip-btn diff-btn" data-diff="easy">Easy</button>
+        <button class="chip-btn diff-btn active" data-diff="medium">Medium</button>
+        <button class="chip-btn diff-btn" data-diff="expert">Expert</button>
+        <button id="new-game-btn" class="chip-btn" style="background: var(--sun);">🔄 New Game</button>
+      </div>
+
+      <div id="status-banner" class="status-banner">Place your Carrier (5 squares) on Your Fleet, or click Randomize!</div>
+
+      <div id="setup-bar" class="setup-bar">
+        <button id="rotate-btn" class="chip-btn">↻ Orientation: Horizontal (R)</button>
+        <button id="random-btn" class="chip-btn" style="background: var(--mint);">🎲 Randomize &amp; Start</button>
+        <button id="clear-btn" class="chip-btn">🧹 Clear Board</button>
+      </div>
+
+      <div class="boards-wrap">
+        <div class="ocean-panel">
+          <h2>🛡️ Your Fleet</h2>
+          <div id="player-grid" class="ocean-grid"></div>
+          <div id="player-fleet-pills" class="fleet-pills"></div>
+        </div>
+
+        <div class="ocean-panel">
+          <h2>🎯 Bot's Radar</h2>
+          <div id="enemy-grid" class="ocean-grid enemy-grid"></div>
+          <div id="bot-fleet-pills" class="fleet-pills"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../sidebar.js"></script>
+  <script>
+    const FLEET_SPEC = [
+      { name: 'Carrier',    size: 5 },
+      { name: 'Battleship', size: 4 },
+      { name: 'Cruiser',    size: 3 },
+      { name: 'Submarine',  size: 3 },
+      { name: 'Destroyer',  size: 2 }
+    ];
+
+    let difficulty = 'medium';
+    let phase = 'setup'; // 'setup' | 'battle' | 'over'
+    let horizontal = true;
+    let placingIdx = 0;
+    let playerTurn = true;
+
+    let playerGrid = []; // null or ship index
+    let botGrid = [];
+    let playerShips = [];
+    let botShips = [];
+    let shotsOnPlayer = []; // 0=untried, 1=miss, 2=hit, 3=sunk
+    let shotsOnBot = [];
+    let botTargetQueue = [];
+    let hoverCells = [];
+
+    const playerGridEl = document.getElementById('player-grid');
+    const enemyGridEl = document.getElementById('enemy-grid');
+    const playerPillsEl = document.getElementById('player-fleet-pills');
+    const botPillsEl = document.getElementById('bot-fleet-pills');
+    const statusEl = document.getElementById('status-banner');
+    const setupBar = document.getElementById('setup-bar');
+    const rotateBtn = document.getElementById('rotate-btn');
+
+    function emptyMatrix(val) {
+      return Array.from({ length: 10 }, () => Array(10).fill(val));
+    }
+
+    function canPlace(grid, r, c, size, isHoriz) {
+      for (let i = 0; i < size; i++) {
+        const nr = isHoriz ? r : r + i;
+        const nc = isHoriz ? c + i : c;
+        if (nr < 0 || nr >= 10 || nc < 0 || nc >= 10) return false;
+        if (grid[nr][nc] !== null) return false;
+      }
+      return true;
+    }
+
+    function placeShip(grid, shipsArr, shipIndex, r, c, size, isHoriz) {
+      const cells = [];
+      for (let i = 0; i < size; i++) {
+        const nr = isHoriz ? r : r + i;
+        const nc = isHoriz ? c + i : c;
+        grid[nr][nc] = shipIndex;
+        cells.push({ r: nr, c: nc });
+      }
+      shipsArr.push({ ...FLEET_SPEC[shipIndex], cells, hits: 0, sunk: false });
+    }
+
+    function placeRandomFleet() {
+      const grid = emptyMatrix(null);
+      const ships = [];
+      for (let i = 0; i < FLEET_SPEC.length; i++) {
+        const spec = FLEET_SPEC[i];
+        let placed = false;
+        while (!placed) {
+          const isH = Math.random() < 0.5;
+          const r = Math.floor(Math.random() * 10);
+          const c = Math.floor(Math.random() * 10);
+          if (canPlace(grid, r, c, spec.size, isH)) {
+            placeShip(grid, ships, i, r, c, spec.size, isH);
+            placed = true;
+          }
+        }
+      }
+      return { grid, ships };
+    }
+
+    function startNewGame() {
+      phase = 'setup';
+      placingIdx = 0;
+      playerTurn = true;
+      playerGrid = emptyMatrix(null);
+      playerShips = [];
+      const botFleet = placeRandomFleet();
+      botGrid = botFleet.grid;
+      botShips = botFleet.ships;
+      shotsOnPlayer = emptyMatrix(0);
+      shotsOnBot = emptyMatrix(0);
+      botTargetQueue = [];
+      hoverCells = [];
+      setupBar.style.display = 'flex';
+      statusEl.textContent = `Place your ${FLEET_SPEC[0].name} (${FLEET_SPEC[0].size} squares) on Your Fleet, or click Randomize!`;
+      render();
+    }
+
+    function beginBattle() {
+      phase = 'battle';
+      playerTurn = true;
+      hoverCells = [];
+      setupBar.style.display = 'none';
+      statusEl.textContent = `Fleet ready! Fire on the ${difficulty.toUpperCase()} Bot's Radar!`;
+      render();
+    }
+
+    function handleSetupHover(r, c) {
+      if (phase !== 'setup') return;
+      const spec = FLEET_SPEC[placingIdx];
+      const ok = canPlace(playerGrid, r, c, spec.size, horizontal);
+      hoverCells = [];
+      for (let i = 0; i < spec.size; i++) {
+        const nr = horizontal ? r : r + i;
+        const nc = horizontal ? c + i : c;
+        if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10) {
+          hoverCells.push({ r: nr, c: nc, ok });
+        }
+      }
+      renderPlayerGrid();
+    }
+
+    function handleSetupClick(r, c) {
+      if (phase !== 'setup') return;
+      const spec = FLEET_SPEC[placingIdx];
+      if (!canPlace(playerGrid, r, c, spec.size, horizontal)) return;
+      placeShip(playerGrid, playerShips, placingIdx, r, c, spec.size, horizontal);
+      placingIdx++;
+      hoverCells = [];
+
+      if (placingIdx >= FLEET_SPEC.length) {
+        beginBattle();
+      } else {
+        const next = FLEET_SPEC[placingIdx];
+        statusEl.textContent = `Place your ${next.name} (${next.size} squares) on Your Fleet!`;
+        render();
+      }
+    }
+
+    function fireAt(targetGrid, targetShips, shotsMatrix, r, c) {
+      const shipIdx = targetGrid[r][c];
+      if (shipIdx === null) {
+        shotsMatrix[r][c] = 1;
+        return { hit: false, sunkShip: null };
+      }
+      shotsMatrix[r][c] = 2;
+      const ship = targetShips[shipIdx];
+      ship.hits++;
+      if (ship.hits >= ship.size) {
+        ship.sunk = true;
+        ship.cells.forEach((cell) => { shotsMatrix[cell.r][cell.c] = 3; });
+        return { hit: true, sunkShip: ship };
+      }
+      return { hit: true, sunkShip: null };
+    }
+
+    function handlePlayerShot(r, c) {
+      if (phase !== 'battle' || !playerTurn || shotsOnBot[r][c] !== 0) return;
+
+      const res = fireAt(botGrid, botShips, shotsOnBot, r, c);
+      if (botShips.every((s) => s.sunk)) {
+        phase = 'over';
+        statusEl.textContent = `🏆 Victory! You sank the ${difficulty.toUpperCase()} Bot's entire fleet!`;
+        render();
+        return;
+      }
+
+      if (res.sunkShip) {
+        statusEl.textContent = `💥 Direct hit! You sank the Bot's ${res.sunkShip.name}! Bot's turn…`;
+      } else if (res.hit) {
+        statusEl.textContent = '💥 Hit! Bot is aiming…';
+      } else {
+        statusEl.textContent = '🌊 Splash — miss! Bot is aiming…';
+      }
+
+      playerTurn = false;
+      render();
+      setTimeout(runBotShot, 520);
+    }
+
+    /* =========================================
+       BOT RADAR AI (EASY / MEDIUM / EXPERT)
+       ========================================= */
+    function getUntriedCells() {
+      const list = [];
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          if (shotsOnPlayer[r][c] === 0) list.push({ r, c });
+        }
+      }
+      return list;
+    }
+
+    function pickBotTarget() {
+      const untried = getUntriedCells();
+      if (untried.length === 0) return null;
+
+      // EASY: pure random untried square
+      if (difficulty === 'easy') {
+        return untried[Math.floor(Math.random() * untried.length)];
+      }
+
+      // MEDIUM: Hunt & Target using neighbor queue
+      if (difficulty === 'medium') {
+        while (botTargetQueue.length > 0) {
+          const cand = botTargetQueue.shift();
+          if (shotsOnPlayer[cand.r][cand.c] === 0) return cand;
+        }
+        return untried[Math.floor(Math.random() * untried.length)];
+      }
+
+      // EXPERT: Probability density heat-map + active hit line targeting
+      const remainingSizes = playerShips.filter((s) => !s.sunk).map((s) => s.size);
+      const scores = emptyMatrix(0);
+
+      // 1. Add base probability for every valid placement of every remaining ship
+      for (const size of remainingSizes) {
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 10; c++) {
+            // Horizontal placement
+            if (c + size <= 10) {
+              let blocked = false;
+              let hitOverlap = 0;
+              for (let i = 0; i < size; i++) {
+                const st = shotsOnPlayer[r][c + i];
+                if (st === 1 || st === 3) { blocked = true; break; }
+                if (st === 2) hitOverlap++;
+              }
+              if (!blocked) {
+                const weight = hitOverlap > 0 ? (25 * hitOverlap * hitOverlap) : 1;
+                for (let i = 0; i < size; i++) {
+                  if (shotsOnPlayer[r][c + i] === 0) scores[r][c + i] += weight;
+                }
+              }
+            }
+            // Vertical placement
+            if (r + size <= 10) {
+              let blocked = false;
+              let hitOverlap = 0;
+              for (let i = 0; i < size; i++) {
+                const st = shotsOnPlayer[r + i][c];
+                if (st === 1 || st === 3) { blocked = true; break; }
+                if (st === 2) hitOverlap++;
+              }
+              if (!blocked) {
+                const weight = hitOverlap > 0 ? (25 * hitOverlap * hitOverlap) : 1;
+                for (let i = 0; i < size; i++) {
+                  if (shotsOnPlayer[r + i][c] === 0) scores[r + i][c] += weight;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      let bestScore = -1;
+      let bestCells = [];
+      for (const cell of untried) {
+        const sc = scores[cell.r][cell.c];
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestCells = [cell];
+        } else if (sc === bestScore) {
+          bestCells.push(cell);
+        }
+      }
+      return bestCells[Math.floor(Math.random() * bestCells.length)];
+    }
+
+    function runBotShot() {
+      if (phase !== 'battle') return;
+      const target = pickBotTarget();
+      if (!target) return;
+
+      const res = fireAt(playerGrid, playerShips, shotsOnPlayer, target.r, target.c);
+
+      if (res.hit && !res.sunkShip && difficulty === 'medium') {
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        dirs.forEach(([dr, dc]) => {
+          const nr = target.r + dr, nc = target.c + dc;
+          if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10 && shotsOnPlayer[nr][nc] === 0) {
+            botTargetQueue.push({ r: nr, c: nc });
+          }
+        });
+      }
+
+      if (playerShips.every((s) => s.sunk)) {
+        phase = 'over';
+        statusEl.textContent = `🤖 The ${difficulty.toUpperCase()} Bot sank your entire fleet! Ready for a rematch?`;
+        render();
+        return;
+      }
+
+      if (res.sunkShip) {
+        statusEl.textContent = `☠️ Oh no! Bot sank your ${res.sunkShip.name}! Your turn to fire!`;
+      } else if (res.hit) {
+        statusEl.textContent = '💥 Bot hit one of your ships! Your turn to fire!';
+      } else {
+        statusEl.textContent = '🌊 Bot missed! Your turn to fire!';
+      }
+
+      playerTurn = true;
+      render();
+    }
+
+    /* =========================================
+       RENDERING
+       ========================================= */
+    function renderPlayerGrid() {
+      playerGridEl.innerHTML = '';
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if (playerGrid[r][c] !== null) cell.classList.add('ship');
+
+          const preview = hoverCells.find((h) => h.r === r && h.c === c);
+          if (preview) cell.classList.add(preview.ok ? 'preview-ok' : 'preview-no');
+
+          const shot = shotsOnPlayer[r][c];
+          if (shot === 1) { cell.classList.add('miss'); cell.textContent = '•'; }
+          if (shot === 2) { cell.classList.add('hit');  cell.textContent = '💥'; }
+          if (shot === 3) { cell.classList.add('sunk'); cell.textContent = '☠️'; }
+
+          if (phase === 'setup') {
+            cell.style.cursor = 'pointer';
+            cell.addEventListener('mouseenter', () => handleSetupHover(r, c));
+            cell.addEventListener('click', () => handleSetupClick(r, c));
+          }
+          playerGridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderEnemyGrid() {
+      enemyGridEl.innerHTML = '';
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const shot = shotsOnBot[r][c];
+          if (shot === 1) { cell.classList.add('miss', 'tried'); cell.textContent = '•'; }
+          if (shot === 2) { cell.classList.add('hit',  'tried'); cell.textContent = '💥'; }
+          if (shot === 3) { cell.classList.add('sunk', 'tried'); cell.textContent = '☠️'; }
+
+          if (phase === 'over' && shot === 0 && botGrid[r][c] !== null) {
+            cell.classList.add('ship');
+          }
+
+          cell.addEventListener('click', () => handlePlayerShot(r, c));
+          enemyGridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderPills() {
+      playerPillsEl.innerHTML = FLEET_SPEC.map((spec, i) => {
+        const ship = playerShips[i];
+        const sunk = ship && ship.sunk;
+        return `<span class="fleet-pill ${sunk ? 'sunk-pill' : ''}">${spec.name} (${spec.size})</span>`;
+      }).join('');
+
+      botPillsEl.innerHTML = botShips.map((ship) =>
+        `<span class="fleet-pill ${ship.sunk ? 'sunk-pill' : ''}">${ship.name} (${ship.size})</span>`
+      ).join('');
+    }
+
+    function render() {
+      renderPlayerGrid();
+      renderEnemyGrid();
+      renderPills();
+    }
+
+    rotateBtn.addEventListener('click', () => {
+      horizontal = !horizontal;
+      rotateBtn.textContent = `↻ Orientation: ${horizontal ? 'Horizontal' : 'Vertical'} (R)`;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (phase === 'setup' && (e.key === 'r' || e.key === 'R')) {
+        horizontal = !horizontal;
+        rotateBtn.textContent = `↻ Orientation: ${horizontal ? 'Horizontal' : 'Vertical'} (R)`;
+      }
+    });
+
+    document.getElementById('random-btn').addEventListener('click', () => {
+      const rand = placeRandomFleet();
+      playerGrid = rand.grid;
+      playerShips = rand.ships;
+      placingIdx = FLEET_SPEC.length;
+      beginBattle();
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      playerGrid = emptyMatrix(null);
+      playerShips = [];
+      placingIdx = 0;
+      hoverCells = [];
+      statusEl.textContent = `Place your ${FLEET_SPEC[0].name} (${FLEET_SPEC[0].size} squares) on Your Fleet!`;
+      render();
+    });
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        difficulty = btn.dataset.diff;
+        startNewGame();
+      });
+    });
+
+    document.getElementById('new-game-btn').addEventListener('click', startNewGame);
+    startNewGame();
+  </script>
+</body>
+</html>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookshelf — My Creative Playground</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* Visual Wooden Shelf of Spines */
+    .shelf-showcase {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 24px 24px 18px;
+      margin-bottom: 32px;
+    }
+
+    .spines-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 170px;
+      padding: 12px 14px 0;
+      overflow-x: auto;
+    }
+
+    .book-spine {
+      min-width: 48px;
+      max-width: 58px;
+      height: 148px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px 10px 4px 4px;
+      box-shadow: 3px 0 0 rgba(30, 27, 46, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .book-spine:nth-child(2n) { height: 136px; }
+    .book-spine:nth-child(3n) { height: 158px; }
+
+    .book-spine:hover {
+      transform: translateY(-10px) rotate(-2deg);
+    }
+
+    .wooden-plank {
+      height: 18px;
+      background: linear-gradient(180deg, #e0a96d, #c68642);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 5px 0 rgba(30, 27, 46, 0.15);
+    }
+
+    /* Two-column layout: Add/Edit form + Books Grid */
+    .shelf-grid-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .shelf-grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 24px;
+    }
+
+    .form-card h2 {
+      font-size: 1.55rem;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: var(--white);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 0.94rem;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch.selected {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--ink);
+    }
+
+    .books-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .book-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .book-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease;
+    }
+
+    .book-card.flash {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px var(--sun), 7px 7px 0 var(--ink);
+    }
+
+    .book-banner {
+      padding: 14px 18px;
+      border-bottom: 2.5px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .book-status-badge {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .book-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .book-body h3 {
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .book-author {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    .book-bookmark {
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #fff5d6;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: inline-block;
+      align-self: flex-start;
+    }
+
+    .book-summary {
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+      background: rgba(245, 240, 255, 0.55);
+      border-radius: 12px;
+      padding: 10px 12px;
+      flex: 1;
+    }
+
+    .book-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .book-actions button {
+      flex: 1;
+    }
+
+    .empty-msg {
+      background: rgba(255, 255, 255, 0.78);
+      border: 2.5px dashed var(--ink);
+      border-radius: 22px;
+      padding: 36px;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body data-page="bookshelf">
+
+  <header class="site-header">
+    <a class="header-pill" href="index.html">← Back Home</a>
+    <button id="export-btn" class="header-pill" style="cursor:pointer;">💾 Export Notes</button>
+  </header>
+
+  <main>
+    <section class="hero hero-compact">
+      <div class="badge">📚 Reading Tracker &amp; Memory Notes</div>
+      <h1>My <span class="highlight">Bookshelf</span></h1>
+      <p class="intro">
+        Add the books you're reading and write quick summaries so you always remember what happened when you pick them back up!
+      </p>
+    </section>
+
+    <!-- Visual Bookshelf of Spines -->
+    <section class="shelf-showcase">
+      <div id="spines-row" class="spines-row"></div>
+      <div class="wooden-plank"></div>
+    </section>
+
+    <section class="shelf-grid-layout">
+      <!-- Add / Edit Book Form -->
+      <div class="form-card">
+        <h2 id="form-heading">➕ Add a Book</h2>
+        <form id="book-form">
+          <input type="hidden" id="edit-id" value="" />
+
+          <div class="field">
+            <label for="book-title">Book Title</label>
+            <input id="book-title" type="text" required placeholder="e.g., Piranesi" />
+          </div>
+
+          <div class="field">
+            <label for="book-author">Author</label>
+            <input id="book-author" type="text" placeholder="e.g., Susanna Clarke" />
+          </div>
+
+          <div class="field">
+            <label for="book-status">Reading Status</label>
+            <select id="book-status">
+              <option value="reading">📖 Reading Now</option>
+              <option value="paused">⏸️ Paused</option>
+              <option value="finished">✅ Finished</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="book-progress">Where I Left Off</label>
+            <input id="book-progress" type="text" placeholder="e.g., Chapter 6 / Page 118" />
+          </div>
+
+          <div class="field">
+            <label>Book Color</label>
+            <div id="color-swatches" class="color-swatches"></div>
+          </div>
+
+          <div class="field">
+            <label for="book-summary">Quick Summary (for future me!)</label>
+            <textarea id="book-summary" placeholder="What happened so far? Key characters, vibes, or quotes to remember…"></textarea>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button id="save-btn" type="submit" class="big-button big-button-mint" style="flex:1;">Save Book</button>
+            <button id="cancel-edit-btn" type="button" class="big-button big-button-secondary" style="display:none;">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Books List -->
+      <div>
+        <div class="books-toolbar">
+          <div class="filter-row">
+            <button class="chip-btn filter-btn active" data-filter="all">All</button>
+            <button class="chip-btn filter-btn" data-filter="reading">📖 Reading</button>
+            <button class="chip-btn filter-btn" data-filter="paused">⏸️ Paused</button>
+            <button class="chip-btn filter-btn" data-filter="finished">✅ Finished</button>
+          </div>
+          <span id="book-count" class="pill-tag">0 books</span>
+        </div>
+
+        <div id="book-cards" class="book-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Saved automatically in your browser's localStorage ✦ Click any spine on the shelf to jump to its notes!</p>
+  </footer>
+
+  <script src="sidebar.js"></script>
+  <script>
+    const PALETTE = ['#ff9ebb', '#ffd93d', '#5ce1b8', '#70d6ff', '#c7a4ff', '#ffb07c'];
+    const STATUS_LABEL = {
+      reading: '📖 Reading',
+      paused: '⏸️ Paused',
+      finished: '✅ Finished'
+    };
+
+    const STARTER_BOOKS = [
+      {
+        id: 'starter-1',
+        title: 'Example: The Secret Garden',
+        author: 'Frances Hodgson Burnett',
+        status: 'reading',
+        progress: 'Chapter 5 — Page 64',
+        color: '#5ce1b8',
+        summary: 'Mary just discovered the locked garden key buried in the soil after following the friendly robin! Next up: finding the hidden door behind the ivy.'
+      },
+      {
+        id: 'starter-2',
+        title: 'Example: Howl\'s Moving Castle',
+        author: 'Diana Wynne Jones',
+        status: 'paused',
+        progress: 'Chapter 9',
+        color: '#c7a4ff',
+        summary: 'Sophie made a bargain with Calcifer the fire demon inside the castle. Remember: the black dial on the door leads somewhere mysterious!'
+      }
+    ];
+
+    let books = JSON.parse(localStorage.getItem('myBookshelfBooks') || 'null');
+    if (!books) {
+      books = STARTER_BOOKS;
+      localStorage.setItem('myBookshelfBooks', JSON.stringify(books));
+    }
+
+    let currentFilter = 'all';
+    let selectedColor = PALETTE[0];
+
+    const swatchesEl = document.getElementById('color-swatches');
+    const spinesRow = document.getElementById('spines-row');
+    const cardsEl = document.getElementById('book-cards');
+    const countEl = document.getElementById('book-count');
+    const form = document.getElementById('book-form');
+    const formHeading = document.getElementById('form-heading');
+    const editIdInput = document.getElementById('edit-id');
+    const titleInput = document.getElementById('book-title');
+    const authorInput = document.getElementById('book-author');
+    const statusInput = document.getElementById('book-status');
+    const progressInput = document.getElementById('book-progress');
+    const summaryInput = document.getElementById('book-summary');
+    const saveBtn = document.getElementById('save-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+    function renderSwatches() {
+      swatchesEl.innerHTML = '';
+      PALETTE.forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `swatch ${hex === selectedColor ? 'selected' : ''}`;
+        btn.style.background = hex;
+        btn.setAttribute('aria-label', `Color ${hex}`);
+        btn.addEventListener('click', () => {
+          selectedColor = hex;
+          renderSwatches();
+        });
+        swatchesEl.appendChild(btn);
+      });
+    }
+
+    function saveBooks() {
+      localStorage.setItem('myBookshelfBooks', JSON.stringify(books));
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderAll() {
+      // 1. Render visual spines
+      spinesRow.innerHTML = '';
+      if (books.length === 0) {
+        spinesRow.innerHTML = `<p style="opacity:0.65;font-weight:600;padding:24px;">Your shelf is empty — add your first book below!</p>`;
+      } else {
+        books.forEach((b) => {
+          const spine = document.createElement('button');
+          spine.className = 'book-spine';
+          spine.style.background = b.color;
+          spine.textContent = b.title;
+          spine.title = `${b.title} — click to jump to summary`;
+          spine.addEventListener('click', () => {
+            if (currentFilter !== 'all' && currentFilter !== b.status) {
+              currentFilter = 'all';
+              document.querySelectorAll('.filter-btn').forEach((f) => f.classList.toggle('active', f.dataset.filter === 'all'));
+              renderAll();
+            }
+            const card = document.getElementById(`card-${b.id}`);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.classList.add('flash');
+              setTimeout(() => card.classList.remove('flash'), 900);
+            }
+          });
+          spinesRow.appendChild(spine);
+        });
+      }
+
+      // 2. Render filtered cards
+      const filtered = currentFilter === 'all'
+        ? books
+        : books.filter((b) => b.status === currentFilter);
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'book' : 'books'}`;
+
+      if (filtered.length === 0) {
+        cardsEl.innerHTML = `<div class="empty-msg">No books in this category yet ✨</div>`;
+        return;
+      }
+
+      cardsEl.innerHTML = filtered.map((b) => `
+        <article class="book-card" id="card-${b.id}">
+          <div class="book-banner" style="background: ${b.color};">
+            <span class="book-status-badge">${STATUS_LABEL[b.status] || '📖 Reading'}</span>
+            <span>✦</span>
+          </div>
+          <div class="book-body">
+            <h3>${escapeHtml(b.title)}</h3>
+            ${b.author ? `<div class="book-author">by ${escapeHtml(b.author)}</div>` : ''}
+            ${b.progress ? `<span class="book-bookmark">🔖 ${escapeHtml(b.progress)}</span>` : ''}
+            <div class="book-summary">${escapeHtml(b.summary || 'No summary written yet — click Edit to add notes!')}</div>
+            <div class="book-actions">
+              <button class="chip-btn" onclick="editBook('${b.id}')">✏️ Edit</button>
+              <button class="chip-btn" onclick="deleteBook('${b.id}')">🗑️ Remove</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function resetForm() {
+      editIdInput.value = '';
+      form.reset();
+      formHeading.textContent = '➕ Add a Book';
+      saveBtn.textContent = 'Save Book';
+      cancelEditBtn.style.display = 'none';
+      selectedColor = PALETTE[books.length % PALETTE.length];
+      renderSwatches();
+    }
+
+    window.editBook = function(id) {
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+      editIdInput.value = book.id;
+      titleInput.value = book.title;
+      authorInput.value = book.author || '';
+      statusInput.value = book.status;
+      progressInput.value = book.progress || '';
+      summaryInput.value = book.summary || '';
+      selectedColor = book.color || PALETTE[0];
+      renderSwatches();
+
+      formHeading.textContent = '✏️ Edit Book Notes';
+      saveBtn.textContent = 'Update Book';
+      cancelEditBtn.style.display = 'inline-block';
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.deleteBook = function(id) {
+      books = books.filter((b) => b.id !== id);
+      saveBooks();
+      if (editIdInput.value === id) resetForm();
+      renderAll();
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = editIdInput.value;
+      const entry = {
+        id: id || `book-${Date.now()}`,
+        title: titleInput.value.trim(),
+        author: authorInput.value.trim(),
+        status: statusInput.value,
+        progress: progressInput.value.trim(),
+        color: selectedColor,
+        summary: summaryInput.value.trim()
+      };
+
+      if (id) {
+        books = books.map((b) => (b.id === id ? entry : b));
+      } else {
+        books.unshift(entry);
+      }
+
+      saveBooks();
+      resetForm();
+      renderAll();
+    });
+
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderAll();
+      });
+    });
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-bookshelf-notes.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderSwatches();
+    renderAll();
+  </script>
+</body>
+</html>
